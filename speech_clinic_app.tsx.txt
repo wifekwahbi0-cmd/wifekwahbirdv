@@ -1,0 +1,584 @@
+import React, { useState, useEffect } from 'react';
+import { Calendar, Users, Clock, FileText, Plus, Edit, Trash2, Search, User, Phone, MapPin } from 'lucide-react';
+
+const SpeechClinicApp = () => {
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [accessCode, setAccessCode] = useState('');
+  const [currentView, setCurrentView] = useState('dashboard');
+  const [patients, setPatients] = useState([
+    {
+      id: 1,
+      name: 'أحمد محمد',
+      age: 8,
+      phone: '01234567890',
+      condition: 'صعوبة في نطق حرف الراء',
+      nextAppointment: '2025-09-10',
+      sessions: 5
+    },
+    {
+      id: 2,
+      name: 'سارة علي',
+      age: 6,
+      phone: '01987654321',
+      condition: 'تأخر في النطق',
+      nextAppointment: '2025-09-12',
+      sessions: 8
+    }
+  ]);
+  
+  const [appointments, setAppointments] = useState([
+    {
+      id: 1,
+      patientName: 'أحمد محمد',
+      date: '2025-09-10',
+      time: '10:00',
+      type: 'جلسة تقويم',
+      status: 'مجدولة'
+    },
+    {
+      id: 2,
+      patientName: 'سارة علي',
+      date: '2025-09-12',
+      time: '14:00',
+      type: 'تقييم أولي',
+      status: 'مؤكدة'
+    }
+  ]);
+
+  const [sessions, setSessions] = useState([
+    {
+      id: 1,
+      patientName: 'أحمد محمد',
+      date: '2025-09-05',
+      duration: 45,
+      exercises: 'تمارين نطق حرف الراء',
+      progress: 'تحسن ملحوظ',
+      notes: 'المريض يظهر تقدماً جيداً في التمارين'
+    }
+  ]);
+
+  const [showAddPatient, setShowAddPatient] = useState(false);
+  const [showAddAppointment, setShowAddAppointment] = useState(false);
+  const [newPatient, setNewPatient] = useState({
+    name: '',
+    age: '',
+    phone: '',
+    condition: ''
+  });
+  
+  const [newAppointment, setNewAppointment] = useState({
+    patientName: '',
+    date: '',
+    time: '',
+    type: 'جلسة تقويم'
+  });
+
+  const handleLogin = () => {
+    if (accessCode === '1110') {
+      setIsAuthenticated(true);
+      setAccessCode('');
+    } else {
+      alert('كود الدخول غير صحيح');
+      setAccessCode('');
+    }
+  };
+
+  const handleAddPatient = () => {
+    if (newPatient.name && newPatient.age && newPatient.phone) {
+      const patient = {
+        id: patients.length + 1,
+        ...newPatient,
+        age: parseInt(newPatient.age),
+        nextAppointment: '',
+        sessions: 0
+      };
+      setPatients([...patients, patient]);
+      setNewPatient({ name: '', age: '', phone: '', condition: '' });
+      setShowAddPatient(false);
+    }
+  };
+
+  const handleAddAppointment = () => {
+    if (newAppointment.patientName && newAppointment.date && newAppointment.time) {
+      const appointment = {
+        id: appointments.length + 1,
+        ...newAppointment,
+        status: 'مجدولة'
+      };
+      setAppointments([...appointments, appointment]);
+      setNewAppointment({ patientName: '', date: '', time: '', type: 'جلسة تقويم' });
+      setShowAddAppointment(false);
+    }
+  };
+
+  if (!isAuthenticated) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center">
+        <div className="bg-white p-8 rounded-2xl shadow-xl w-96">
+          <div className="text-center mb-8">
+            <div className="w-20 h-20 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+              <User className="w-10 h-10 text-blue-600" />
+            </div>
+            <h1 className="text-2xl font-bold text-gray-800 mb-2">عيادة تقويم النطق</h1>
+            <p className="text-gray-600">أدخل كود الدخول للوصول إلى النظام</p>
+          </div>
+          
+          <div className="space-y-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">كود الدخول</label>
+              <input
+                type="password"
+                value={accessCode}
+                onChange={(e) => setAccessCode(e.target.value)}
+                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-center text-2xl font-mono"
+                placeholder="****"
+                maxLength={4}
+                onKeyPress={(e) => e.key === 'Enter' && handleLogin()}
+              />
+            </div>
+            <button
+              onClick={handleLogin}
+              className="w-full bg-blue-600 text-white py-3 rounded-lg hover:bg-blue-700 transition-colors font-medium"
+            >
+              دخول
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-gray-50" dir="rtl">
+      {/* Header */}
+      <header className="bg-white shadow-sm border-b">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex justify-between items-center py-4">
+            <div className="flex items-center space-x-4 space-x-reverse">
+              <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
+                <User className="w-6 h-6 text-blue-600" />
+              </div>
+              <h1 className="text-xl font-bold text-gray-900">عيادة تقويم النطق</h1>
+            </div>
+            <button
+              onClick={() => setIsAuthenticated(false)}
+              className="text-gray-500 hover:text-gray-700 text-sm"
+            >
+              تسجيل خروج
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <div className="flex">
+        {/* Sidebar */}
+        <nav className="w-64 bg-white shadow-sm h-screen">
+          <div className="p-4">
+            <div className="space-y-2">
+              <button
+                onClick={() => setCurrentView('dashboard')}
+                className={`w-full flex items-center space-x-3 space-x-reverse px-4 py-3 rounded-lg text-right ${
+                  currentView === 'dashboard' ? 'bg-blue-50 text-blue-600' : 'text-gray-700 hover:bg-gray-50'
+                }`}
+              >
+                <FileText className="w-5 h-5" />
+                <span>لوحة التحكم</span>
+              </button>
+              <button
+                onClick={() => setCurrentView('patients')}
+                className={`w-full flex items-center space-x-3 space-x-reverse px-4 py-3 rounded-lg text-right ${
+                  currentView === 'patients' ? 'bg-blue-50 text-blue-600' : 'text-gray-700 hover:bg-gray-50'
+                }`}
+              >
+                <Users className="w-5 h-5" />
+                <span>المرضى</span>
+              </button>
+              <button
+                onClick={() => setCurrentView('appointments')}
+                className={`w-full flex items-center space-x-3 space-x-reverse px-4 py-3 rounded-lg text-right ${
+                  currentView === 'appointments' ? 'bg-blue-50 text-blue-600' : 'text-gray-700 hover:bg-gray-50'
+                }`}
+              >
+                <Calendar className="w-5 h-5" />
+                <span>المواعيد</span>
+              </button>
+              <button
+                onClick={() => setCurrentView('sessions')}
+                className={`w-full flex items-center space-x-3 space-x-reverse px-4 py-3 rounded-lg text-right ${
+                  currentView === 'sessions' ? 'bg-blue-50 text-blue-600' : 'text-gray-700 hover:bg-gray-50'
+                }`}
+              >
+                <Clock className="w-5 h-5" />
+                <span>الجلسات</span>
+              </button>
+            </div>
+          </div>
+        </nav>
+
+        {/* Main Content */}
+        <main className="flex-1 p-6">
+          {currentView === 'dashboard' && (
+            <div className="space-y-6">
+              <h2 className="text-2xl font-bold text-gray-900">لوحة التحكم</h2>
+              
+              {/* Stats Cards */}
+              <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+                <div className="bg-white p-6 rounded-xl shadow-sm">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-sm text-gray-600">إجمالي المرضى</p>
+                      <p className="text-3xl font-bold text-blue-600">{patients.length}</p>
+                    </div>
+                    <Users className="w-12 h-12 text-blue-100" />
+                  </div>
+                </div>
+                
+                <div className="bg-white p-6 rounded-xl shadow-sm">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-sm text-gray-600">مواعيد اليوم</p>
+                      <p className="text-3xl font-bold text-green-600">3</p>
+                    </div>
+                    <Calendar className="w-12 h-12 text-green-100" />
+                  </div>
+                </div>
+                
+                <div className="bg-white p-6 rounded-xl shadow-sm">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-sm text-gray-600">الجلسات هذا الشهر</p>
+                      <p className="text-3xl font-bold text-purple-600">24</p>
+                    </div>
+                    <Clock className="w-12 h-12 text-purple-100" />
+                  </div>
+                </div>
+                
+                <div className="bg-white p-6 rounded-xl shadow-sm">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-sm text-gray-600">معدل التحسن</p>
+                      <p className="text-3xl font-bold text-orange-600">85%</p>
+                    </div>
+                    <FileText className="w-12 h-12 text-orange-100" />
+                  </div>
+                </div>
+              </div>
+
+              {/* Recent Activity */}
+              <div className="bg-white rounded-xl shadow-sm p-6">
+                <h3 className="text-lg font-semibold mb-4">النشاط الأخير</h3>
+                <div className="space-y-4">
+                  <div className="flex items-center space-x-4 space-x-reverse">
+                    <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+                    <span className="text-sm text-gray-600">تم إنهاء جلسة أحمد محمد - تحسن ملحوظ</span>
+                  </div>
+                  <div className="flex items-center space-x-4 space-x-reverse">
+                    <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
+                    <span className="text-sm text-gray-600">موعد جديد مع سارة علي غداً في 2:00 مساءً</span>
+                  </div>
+                  <div className="flex items-center space-x-4 space-x-reverse">
+                    <div className="w-2 h-2 bg-yellow-500 rounded-full"></div>
+                    <span className="text-sm text-gray-600">تذكير: مراجعة خطة العلاج لمريض جديد</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {currentView === 'patients' && (
+            <div className="space-y-6">
+              <div className="flex justify-between items-center">
+                <h2 className="text-2xl font-bold text-gray-900">إدارة المرضى</h2>
+                <button
+                  onClick={() => setShowAddPatient(true)}
+                  className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 flex items-center space-x-2 space-x-reverse"
+                >
+                  <Plus className="w-4 h-4" />
+                  <span>إضافة مريض</span>
+                </button>
+              </div>
+
+              <div className="bg-white rounded-xl shadow-sm">
+                <div className="p-6">
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    {patients.map((patient) => (
+                      <div key={patient.id} className="border rounded-lg p-4 hover:shadow-md transition-shadow">
+                        <div className="flex justify-between items-start mb-3">
+                          <div>
+                            <h3 className="text-lg font-semibold text-gray-900">{patient.name}</h3>
+                            <p className="text-sm text-gray-600">العمر: {patient.age} سنة</p>
+                          </div>
+                          <div className="flex space-x-2 space-x-reverse">
+                            <button className="text-blue-600 hover:bg-blue-50 p-1 rounded">
+                              <Edit className="w-4 h-4" />
+                            </button>
+                            <button className="text-red-600 hover:bg-red-50 p-1 rounded">
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          </div>
+                        </div>
+                        
+                        <div className="space-y-2 text-sm">
+                          <div className="flex items-center space-x-2 space-x-reverse">
+                            <Phone className="w-4 h-4 text-gray-400" />
+                            <span className="text-gray-600">{patient.phone}</span>
+                          </div>
+                          <div className="flex items-start space-x-2 space-x-reverse">
+                            <FileText className="w-4 h-4 text-gray-400 mt-0.5" />
+                            <span className="text-gray-600">{patient.condition}</span>
+                          </div>
+                          <div className="flex items-center space-x-2 space-x-reverse">
+                            <Calendar className="w-4 h-4 text-gray-400" />
+                            <span className="text-gray-600">
+                              {patient.nextAppointment ? `الموعد القادم: ${patient.nextAppointment}` : 'لا يوجد مواعيد'}
+                            </span>
+                          </div>
+                          <div className="flex items-center space-x-2 space-x-reverse">
+                            <Clock className="w-4 h-4 text-gray-400" />
+                            <span className="text-gray-600">عدد الجلسات: {patient.sessions}</span>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Add Patient Modal */}
+              {showAddPatient && (
+                <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+                  <div className="bg-white p-6 rounded-xl w-96">
+                    <h3 className="text-lg font-semibold mb-4">إضافة مريض جديد</h3>
+                    <div className="space-y-4">
+                      <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-1">الاسم</label>
+                        <input
+                          type="text"
+                          value={newPatient.name}
+                          onChange={(e) => setNewPatient({...newPatient, name: e.target.value})}
+                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-1">العمر</label>
+                        <input
+                          type="number"
+                          value={newPatient.age}
+                          onChange={(e) => setNewPatient({...newPatient, age: e.target.value})}
+                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-1">رقم الهاتف</label>
+                        <input
+                          type="tel"
+                          value={newPatient.phone}
+                          onChange={(e) => setNewPatient({...newPatient, phone: e.target.value})}
+                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-1">الحالة/المشكلة</label>
+                        <textarea
+                          value={newPatient.condition}
+                          onChange={(e) => setNewPatient({...newPatient, condition: e.target.value})}
+                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 h-20"
+                        />
+                      </div>
+                    </div>
+                    <div className="flex space-x-3 space-x-reverse mt-6">
+                      <button
+                        onClick={handleAddPatient}
+                        className="flex-1 bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700"
+                      >
+                        حفظ
+                      </button>
+                      <button
+                        onClick={() => setShowAddPatient(false)}
+                        className="flex-1 bg-gray-300 text-gray-700 py-2 rounded-lg hover:bg-gray-400"
+                      >
+                        إلغاء
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
+          {currentView === 'appointments' && (
+            <div className="space-y-6">
+              <div className="flex justify-between items-center">
+                <h2 className="text-2xl font-bold text-gray-900">إدارة المواعيد</h2>
+                <button
+                  onClick={() => setShowAddAppointment(true)}
+                  className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 flex items-center space-x-2 space-x-reverse"
+                >
+                  <Plus className="w-4 h-4" />
+                  <span>إضافة موعد</span>
+                </button>
+              </div>
+
+              <div className="bg-white rounded-xl shadow-sm overflow-hidden">
+                <table className="w-full">
+                  <thead className="bg-gray-50">
+                    <tr>
+                      <th className="px-6 py-3 text-right text-sm font-medium text-gray-500">اسم المريض</th>
+                      <th className="px-6 py-3 text-right text-sm font-medium text-gray-500">التاريخ</th>
+                      <th className="px-6 py-3 text-right text-sm font-medium text-gray-500">الوقت</th>
+                      <th className="px-6 py-3 text-right text-sm font-medium text-gray-500">نوع الجلسة</th>
+                      <th className="px-6 py-3 text-right text-sm font-medium text-gray-500">الحالة</th>
+                      <th className="px-6 py-3 text-right text-sm font-medium text-gray-500">إجراءات</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {appointments.map((appointment, index) => (
+                      <tr key={appointment.id} className={index % 2 === 0 ? 'bg-white' : 'bg-gray-50'}>
+                        <td className="px-6 py-4 text-sm text-gray-900">{appointment.patientName}</td>
+                        <td className="px-6 py-4 text-sm text-gray-900">{appointment.date}</td>
+                        <td className="px-6 py-4 text-sm text-gray-900">{appointment.time}</td>
+                        <td className="px-6 py-4 text-sm text-gray-900">{appointment.type}</td>
+                        <td className="px-6 py-4 text-sm">
+                          <span className={`px-2 py-1 rounded-full text-xs ${
+                            appointment.status === 'مؤكدة' ? 'bg-green-100 text-green-800' : 
+                            appointment.status === 'مجدولة' ? 'bg-blue-100 text-blue-800' : 
+                            'bg-yellow-100 text-yellow-800'
+                          }`}>
+                            {appointment.status}
+                          </span>
+                        </td>
+                        <td className="px-6 py-4 text-sm">
+                          <div className="flex space-x-2 space-x-reverse">
+                            <button className="text-blue-600 hover:bg-blue-50 p-1 rounded">
+                              <Edit className="w-4 h-4" />
+                            </button>
+                            <button className="text-red-600 hover:bg-red-50 p-1 rounded">
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              {/* Add Appointment Modal */}
+              {showAddAppointment && (
+                <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+                  <div className="bg-white p-6 rounded-xl w-96">
+                    <h3 className="text-lg font-semibold mb-4">إضافة موعد جديد</h3>
+                    <div className="space-y-4">
+                      <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-1">اسم المريض</label>
+                        <select
+                          value={newAppointment.patientName}
+                          onChange={(e) => setNewAppointment({...newAppointment, patientName: e.target.value})}
+                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        >
+                          <option value="">اختر مريض</option>
+                          {patients.map(patient => (
+                            <option key={patient.id} value={patient.name}>{patient.name}</option>
+                          ))}
+                        </select>
+                      </div>
+                      <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-1">التاريخ</label>
+                        <input
+                          type="date"
+                          value={newAppointment.date}
+                          onChange={(e) => setNewAppointment({...newAppointment, date: e.target.value})}
+                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-1">الوقت</label>
+                        <input
+                          type="time"
+                          value={newAppointment.time}
+                          onChange={(e) => setNewAppointment({...newAppointment, time: e.target.value})}
+                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-1">نوع الجلسة</label>
+                        <select
+                          value={newAppointment.type}
+                          onChange={(e) => setNewAppointment({...newAppointment, type: e.target.value})}
+                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        >
+                          <option value="جلسة تقويم">جلسة تقويم</option>
+                          <option value="تقييم أولي">تقييم أولي</option>
+                          <option value="متابعة">متابعة</option>
+                          <option value="استشارة">استشارة</option>
+                        </select>
+                      </div>
+                    </div>
+                    <div className="flex space-x-3 space-x-reverse mt-6">
+                      <button
+                        onClick={handleAddAppointment}
+                        className="flex-1 bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700"
+                      >
+                        حفظ
+                      </button>
+                      <button
+                        onClick={() => setShowAddAppointment(false)}
+                        className="flex-1 bg-gray-300 text-gray-700 py-2 rounded-lg hover:bg-gray-400"
+                      >
+                        إلغاء
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
+          {currentView === 'sessions' && (
+            <div className="space-y-6">
+              <div className="flex justify-between items-center">
+                <h2 className="text-2xl font-bold text-gray-900">سجل الجلسات</h2>
+              </div>
+
+              <div className="bg-white rounded-xl shadow-sm">
+                <div className="p-6">
+                  <div className="space-y-6">
+                    {sessions.map((session) => (
+                      <div key={session.id} className="border rounded-lg p-4">
+                        <div className="flex justify-between items-start mb-3">
+                          <div>
+                            <h3 className="text-lg font-semibold text-gray-900">{session.patientName}</h3>
+                            <p className="text-sm text-gray-600">{session.date} - مدة الجلسة: {session.duration} دقيقة</p>
+                          </div>
+                        </div>
+                        
+                        <div className="space-y-3">
+                          <div>
+                            <span className="text-sm font-medium text-gray-700">التمارين المطبقة:</span>
+                            <p className="text-sm text-gray-600 mt-1">{session.exercises}</p>
+                          </div>
+                          
+                          <div>
+                            <span className="text-sm font-medium text-gray-700">التقدم:</span>
+                            <p className="text-sm text-green-600 mt-1">{session.progress}</p>
+                          </div>
+                          
+                          <div>
+                            <span className="text-sm font-medium text-gray-700">ملاحظات:</span>
+                            <p className="text-sm text-gray-600 mt-1">{session.notes}</p>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+        </main>
+      </div>
+    </div>
+  );
+};
+
+export default SpeechClinicApp;
